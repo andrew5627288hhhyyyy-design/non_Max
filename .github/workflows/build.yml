@@ -1,0 +1,38 @@
+name: Build NoConnection iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Get source
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project NoConnection.xcodeproj \
+            -scheme NoConnection \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package app
+        run: |
+          mkdir -p artifacts
+          cd build/Build/Products/Release-iphoneos
+          zip -r "$GITHUB_WORKSPACE/artifacts/NoConnection-unsigned.zip" NoConnection.app
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoConnection-iOS
+          path: artifacts/*
